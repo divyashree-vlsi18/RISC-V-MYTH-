@@ -27,6 +27,7 @@
     * **Highest address** (e.g., `23`) stores the **Most Significant Byte (MSB)** (e.g., `01110010` at address `23`).
 
 ---
+<img width="1366" height="768" alt="Screenshot (544)" src="https://github.com/user-attachments/assets/7677bad7-a9fe-4865-a7d1-814ad3fc55d6" />
 
 ## 2. Load-Modify-Store Cycle (`ld`, `add`, `sd`)
 
@@ -37,6 +38,7 @@ ld   x8,  16(x23)      # 1. Load 64-bit doubleword from addresses [x23+16]..[x23
 add  x8,  x24, x8      # 2. Add 64-bit registers x24 and x8, store result back into x8
 sd   x8,  8(x23)       # 3. Store 64-bit doubleword from x8 into addresses [x23+8]..[x23+15] (08..15)
 ```
+<img width="1366" height="768" alt="Screenshot (547)" src="https://github.com/user-attachments/assets/7bc10c02-4e70-49f7-a947-aa7ee001aa48" />
 
 ### Breakdown of `sd x8, 8(x23)`:
 | Token | Role | Description |
@@ -47,6 +49,7 @@ sd   x8,  8(x23)       # 3. Store 64-bit doubleword from x8 into addresses [x23+
 | **`(x23)`** | Source Register (`rs1`) | Base address register (`0`); effective address = `x23 + 8 = 8` |
 
 ---
+<img width="1366" height="768" alt="Screenshot (550)" src="https://github.com/user-attachments/assets/d3b13e75-7518-48a4-aab8-b5067d854243" />
 
 ## 3. 32-Bit Instruction Encodings (`I-Type`, `R-Type`, `S-Type`)
 
@@ -68,6 +71,7 @@ Even on a 64-bit `RV64` processor, base instructions are **32 bits (`[31:0]`)** 
 
 ---
 
+
 ## 4. Application Binary Interface (ABI) Register Table
 
 The **ABI** assigns standardized software names and calling conventions to the `32` hardware registers `x0`–`x31`:
@@ -88,6 +92,8 @@ The **ABI** assigns standardized software names and calling conventions to the `
 | `x28`–`x31` | `t3`–`t6` | Temporaries | Caller |
 
 ---
+<img width="1366" height="768" alt="Screenshot (551)" src="https://github.com/user-attachments/assets/4a311a8a-9e59-4b2a-8f24-41ce53abfe87" />
+
 
 ## 5. Lab 1: Calling RISC-V Assembly from C (`1to9_custom.c` + `load.S`)
 
@@ -117,6 +123,7 @@ riscv64-unknown-elf-objdump -d 1to9_custom.o | grep -A 15 "<load>:"
 <!-- ![1to9_custom objdump](images/1to9_custom_objdump.png) -->
 
 ---
+<img width="1366" height="768" alt="Screenshot (554)" src="https://github.com/user-attachments/assets/1643a6c5-e0bb-4fbc-a012-e81b20174925" />
 
 ## 6. Lab 2: Running C Program on Verilog `picorv32` CPU (`RV32IM`)
 
@@ -152,3 +159,10 @@ chmod +x rv32im.sh
 
 <!-- Add your picorv32 simulation screenshot below -->
 <!-- ![PicoRV32 Simulation](images/picorv32_sim.png) -->
+
+
+
+<img width="1366" height="768" alt="Screenshot (561)" src="https://github.com/user-attachments/assets/f2c36955-724a-44cb-beed-9f7318723ba7" />
+
+<img width="1366" height="768" alt="Screenshot (564)" src="https://github.com/user-attachments/assets/a68666c2-749a-424b-8cdc-800c9175f8d8" />
+
