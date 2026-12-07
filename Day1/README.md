@@ -57,8 +57,11 @@ Source file: [`code/sum1ton.c`](code/sum1ton.c)
 ```bash
 gcc sum1ton.c
 ./a.out
-# Output: Sum of numbers from 1 to 100 is 5050
+# Output: Sum of numbers from 1 to 5 is 15
 ```
+<img width="1366" height="768" alt="Screenshot (500)" src="https://github.com/user-attachments/assets/287cbac7-67b9-4a96-8d54-c5282a6e0163" />
+example2: sum of number from 1 to 100 is 5050
+<img width="1366" height="768" alt="Screenshot (501)" src="https://github.com/user-attachments/assets/87d5f5a9-aa7c-482f-a0ad-db033606ab1a" />
 
 ### Step 2: RISC-V Cross-Compilation (`-O1` and `-Ofast`)
 * For pure 64-bit integer ISA (`RV64I`):
@@ -112,6 +115,7 @@ Running the exact same `sum1ton.c` with `-march=rv64gc -mabi=lp64d`:
 <!-- ![sum1ton -Ofast objdump](images/sum1ton_objdump_ofast.png) -->
 
 ---
+<img width="1366" height="768" alt="Screenshot (516)" src="https://github.com/user-attachments/assets/3acceb7d-31a1-412f-81dd-979e2597203e" />
 
 ## 5. Lab 2: Running & Interactive Debugging on Spike Simulator
 
