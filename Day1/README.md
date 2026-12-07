@@ -161,12 +161,15 @@ gcc unsignedHighest.c -lm && ./a.out
 riscv64-unknown-elf-gcc -Ofast -mabi=lp64d -march=rv64gc -o unsignedHighest.o unsignedHighest.c -lm
 spike pk unsignedHighest.o
 ```
+<img width="1366" height="768" alt="Screenshot (531)" src="https://github.com/user-attachments/assets/3d844c15-fea6-4284-96ff-c099f277f24f" />
 
 #### Important Type-Casting Observation (`pow(2, 10) * -1`):
 | C Expression | Behavior | Output (`%llu`) |
 | :--- | :--- | :--- |
 | `(unsigned long long int)(pow(2,10) * -1)` | Converting negative float (`-1024.0`) **directly** to `unsigned` clamps to `0` | **`0`** |
 | `(signed long long int)(pow(2,10) * -1)` | Converts `-1024.0` to 64-bit two's complement (`-1024`), then read as unsigned ($2^{64} - 1024$) | **`18446744073709550592`** |
+
+<img width="1366" height="768" alt="Screenshot (534)" src="https://github.com/user-attachments/assets/839162d1-e525-420a-8fa2-4d7d108797bc" />
 
 ### B. Signed 64-Bit Integer (`signedHighest.c`)
 Source file: [`code/signedHighest.c`](code/signedHighest.c)
@@ -178,6 +181,7 @@ Source file: [`code/signedHighest.c`](code/signedHighest.c)
 riscv64-unknown-elf-gcc -Ofast -mabi=lp64d -march=rv64gc -o signedHighest.o signedHighest.c -lm
 spike pk signedHighest.o
 ```
+<img width="1366" height="768" alt="Screenshot (539)" src="https://github.com/user-attachments/assets/4edb6e16-e8d4-4bc7-857d-aad296a8e241" />
 
 <!-- Add your unsigned/signed lab screenshot below -->
 <!-- ![Unsigned and Signed 64-bit Output](images/unsigned_signed_output.png) -->
