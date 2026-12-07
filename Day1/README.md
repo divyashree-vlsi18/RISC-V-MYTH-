@@ -182,6 +182,7 @@ riscv64-unknown-elf-gcc -Ofast -mabi=lp64d -march=rv64gc -o signedHighest.o sign
 spike pk signedHighest.o
 ```
 <img width="1366" height="768" alt="Screenshot (539)" src="https://github.com/user-attachments/assets/4edb6e16-e8d4-4bc7-857d-aad296a8e241" />
+<img width="1366" height="768" alt="Screenshot (541)" src="https://github.com/user-attachments/assets/7fb6c7e2-9b94-41a8-9d62-ad32792246d8" />
 
 <!-- Add your unsigned/signed lab screenshot below -->
 <!-- ![Unsigned and Signed 64-bit Output](images/unsigned_signed_output.png) -->
