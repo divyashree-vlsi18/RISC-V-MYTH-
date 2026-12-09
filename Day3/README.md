@@ -181,87 +181,166 @@ RESULTS-1
 NEXT LEVEL TO IMPLEMENT
 <img width="1366" height="768" alt="image" src="https://github.com/user-attachments/assets/dfa706cf-9dcf-4bc3-b037-55d1c01239ed" />
 
-
-
-### B. Code Size Comparison: `RV64I` vs `RV64GC` (Compressed `C` Extension)
-Running the exact same `sum1ton.c` with `-march=rv64gc -mabi=lp64d`:
-* At **`-O1`**: `<main>` (`101d8` to `10200`) still has **`15` instructions** (`10` compressed 2-byte instructions + `5` 4-byte instructions), taking **only `40` bytes (`0x28`)** instead of `60` bytes!
-* At **`-Ofast`**: `<main>` (`1013c` to `1015c`) shrinks to **`12` instructions** in **only `32` bytes (`0x20`)**!
-
-<!-- Add your -Ofast objdump screenshot below -->
-<!-- ![sum1ton -Ofast objdump](images/sum1ton_objdump_ofast.png) -->
-
----
-<img width="1366" height="768" alt="Screenshot (516)" src="https://github.com/user-attachments/assets/3acceb7d-31a1-412f-81dd-979e2597203e" />
-
-##  Lab - COUNTER AND CALCULATOR IN PIPELINE
-<img width="1366" height="768" alt="image" src="https://github.com/user-attachments/assets/23cbdfb0-a0fa-4760-8c0e-f11c6f1e1d7e" />
-
-
-### Normal Execution via Proxy Kernel (`pk`)
 ```bash
-spike pk sum1ton.o
-# Output: Sum of numbers from 1 to 100 is 5050
+\m5_TLV_version 1d: tl-x.org
+\m5
+   
+   // ============================================
+   // Welcome, new visitors! Try the "Learn" menu.
+   // ============================================
+   
+   //use(m5-1.0)   /// uncomment to use M5 macro library.
+\SV
+   // Macro providing required top-level module definition, random
+   // stimulus support, and Verilator config.
+   m5_makerchip_module   // (Expanded in Nav-TLV view.)
+\TLV
+   |calc
+      @1
+         $reset = *reset;
+         
+       
+         // 1-bit valid signal: 0 on reset, toggles every cycle (0, 1, 0, 1...)
+         $valid = $reset ? 1'b0 : (>>1$valid + 1'b1);
+         
+         // Inputs ($val1 comes from 2 cycles ago)
+         $val1[31:0] = >>2$out[31:0];
+         $val2[31:0] = $rand2[3:0];
+         $op[1:0]    = $rand_op[1:0];
+         
+         // Arithmetic operations in stage @1
+         $sum[31:0]  = $val1[31:0] + $val2[31:0];
+         $diff[31:0] = $val1[31:0] - $val2[31:0];
+         $prod[31:0] = $val1[31:0] * $val2[31:0];
+         $quot[31:0] = $val1[31:0] / $val2[31:0];
+         
+      @2
+         // Mux in stage @2: output 0 if $reset is 1 OR $valid is 0
+         $out[31:0] = ($reset || ! $valid) ? 32'b0 :
+                      ($op[1:0] == 2'b00)  ? $sum  :
+                      ($op[1:0] == 2'b01)  ? $diff :
+                      ($op[1:0] == 2'b10)  ? $prod :
+                                             $quot;
+   // Assert these to end simulation (before the cycle limit).
+   *passed = *cyc_cnt > 40;
+   *failed = 1'b0;
+\SV
+   endmodule
+
 ```
 
-### Interactive Single-Step Debugging (`spike -d`)
-```bash
-spike -d pk sum1ton.o
-```
 
-Inside the `(spike)` debugger prompt (using your `<main>` start address, e.g. `1013c`):
-```text
-(spike) until pc 0 1013c   # Run until start of <main> (pauses before executing 1013c)
-(spike)                    # Press Enter to single-step (executes lui a2, 0x1)
-(spike) reg 0 a2           # Inspect register a2 -> 0x0000000000001000 (4096)
-(spike) reg 0 sp           # Check stack pointer before & after addi sp, -16 (drops by 0x10)
-(spike) reg 0 a1           # Check n = 100 (0x64) before jal <printf>
-(spike) q                  # Exit Spike debugger
-```
+<img width="1366" height="768" alt="image" src="https://github.com/user-attachments/assets/a1b7138a-3abc-42a7-8b4b-720f1d9d5e11" />
+<img width="1366" height="768" alt="image" src="https://github.com/user-attachments/assets/71099e1a-646e-41de-bda3-e96070a3e7c6" />
 
-#### Key Observations from Live Stepping:
-* `c.lui a2, 0x1` loads `0x1000` (`4096`), followed by `addi a2, a2, 954` giving `0x13ba` (`5050`).
-* `c.addi sp, -16` moves stack pointer `sp` down by 16 bytes (`0x3ffffffb50` $\rightarrow$ `0x3ffffffb40`) to allocate stack frame space for `ra`.
-* `jal` jumps directly to `<printf>` (`0x1050e`), passing arguments in `a0` (string pointer), `a1` (`100`), and `a2` (`5050`).
+##### VALIDITY
+TL-Verilog Validity (?$valid) tells the compiler when data in a pipeline is meaningful, automatically handling control logic across stages.
+• What it replaces: Manual valid bit registers, if/else enable wrappers, and reset wiring in traditional SystemVerilog.
+• How it works: You define a condition (like $valid = ...;) and indent downstream pipeline stages (@1, @2, @3) underneath ?$valid.
+• Core benefits:
+	• Cleaner code: Cuts boilerplate flip-flop and control logic.
+	• Power savings: Automatically inserts clock gating when stages are idle.
+	• Easier debugging: Grays out invalid cycles in waveforms and flags errors if valid logic reads invalid data.
 
-<!-- Add your Spike interactive debug screenshot below -->
-<!-- ![Spike Debugging](images/spike_debug.png) -->
+<img width="1366" height="768" alt="image" src="https://github.com/user-attachments/assets/6ef4d0d2-6d6d-4490-a302-00549dc2ec69" />
+<img width="1366" height="768" alt="image" src="https://github.com/user-attachments/assets/087df260-fee6-446d-83c4-3e7668ad84a3" />
+## LAB TO COMPUTE TOTAL DISTANCE USING VALIDITY
+\m5_TLV_version 1d: tl-x.org
+\m5
+   
+   // ============================================
+   // Welcome, new visitors! Try the "Learn" menu.
+   // ============================================
+   
+   //use(m5-1.0)   /// uncomment to use M5 macro library.
+\SV
+   // Macro providing required top-level module definition, random
+   // stimulus support, and Verilator config.
+   `include "sqrt32.v" ;
+   m5_makerchip_module   // (Expanded in Nav-TLV view.)
+\TLV
+   
+   |calc
+      
+      @1
+         $reset = *reset ;
+         $valid = $reset ? 1'b0 : *cyc_cnt[0];
+         $aa[3:0] = *cyc_cnt[3:0];
+         $bb[3:0] = *cyc_cnt[7:4] + 4'd1 ;
+      ?$valid
+         @1
+            $aa_sq[31:0] = $aa * $aa;
+            $bb_sq[31:0] = $bb * $bb;
+         @2
+            $cc_sq[31:0] = $aa_sq + $bb_sq;
+         @3
+            $cc[31:0] = sqrt($cc_sq);
+      @4
+         $tot_dist[63:0] =
+            $reset ? 64'b0 :
+            $valid ? >>1$tot_dist + {32'b0, $cc}:
+                     >>1$tot_dist ;
+        
+   // Assert these to end simulation (before the cycle limit).
+   *passed = *cyc_cnt > 16'd30;
+   *failed = 1'b0;
+\SV
+   endmodule
+<img width="1366" height="768" alt="image" src="https://github.com/user-attachments/assets/36177919-f983-40a8-b7dd-b7d55a4c118f" />
+<img width="1366" height="768" alt="image" src="https://github.com/user-attachments/assets/d3a50b79-315f-4310-8c56-ddab212a8b2e" />
 
----
 
-## 6. Lab 3: 64-Bit Number Representation (Unsigned & Signed)
 
-### A. Unsigned 64-Bit Integer (`unsignedHighest.c`)
-Source file: [`code/unsignedHighest.c`](code/unsignedHighest.c)
 
-* Range of `unsigned long long int` (`64` bits): $0$ to $2^{64} - 1 = \mathbf{18446744073709551615}$.
-```bash
-gcc unsignedHighest.c -lm && ./a.out
-riscv64-unknown-elf-gcc -Ofast -mabi=lp64d -march=rv64gc -o unsignedHighest.o unsignedHighest.c -lm
-spike pk unsignedHighest.o
-```
-<img width="1366" height="768" alt="Screenshot (531)" src="https://github.com/user-attachments/assets/3d844c15-fea6-4284-96ff-c099f277f24f" />
+### lab : CALCULATOR WIHT SINGLE-VALUE MEMORY
+<img width="1366" height="768" alt="image" src="https://github.com/user-attachments/assets/678cb754-997d-4dc4-a021-6e9ef5b093e0" />
+REAULTS:
+\m5_TLV_version 1d: tl-x.org
+\m5
+   
+   // ============================================
+   // Welcome, new visitors! Try the "Learn" menu.
+   // ============================================
+   
+   //use(m5-1.0)   /// uncomment to use M5 macro library.
+\SV
+   // Macro providing required top-level module definition, random
+   // stimulus support, and Verilator config.
+   m5_makerchip_module   // (Expanded in Nav-TLV view.)
+\TLV
+   |calc
+      @1
+         $reset = *reset;
+         $val1[31:0] = >>1$out[31:0];
+         $val2[31:0] = $rand2[3:0];
+         $op[2:0] = $rand_op[2:0];
 
-#### Important Type-Casting Observation (`pow(2, 10) * -1`):
-| C Expression | Behavior | Output (`%llu`) |
-| :--- | :--- | :--- |
-| `(unsigned long long int)(pow(2,10) * -1)` | Converting negative float (`-1024.0`) **directly** to `unsigned` clamps to `0` | **`0`** |
-| `(signed long long int)(pow(2,10) * -1)` | Converts `-1024.0` to 64-bit two's complement (`-1024`), then read as unsigned ($2^{64} - 1024$) | **`18446744073709550592`** |
+         $valid = $reset ? 1'b0 : (>>1$valid + 1'b1);
+         $valid_or_reset = $valid || $reset;
 
-<img width="1366" height="768" alt="Screenshot (534)" src="https://github.com/user-attachments/assets/839162d1-e525-420a-8fa2-4d7d108797bc" />
+      ?$valid_or_reset
+         @1
+            $sum[31:0] = $val1 + $val2;
+            $diff[31:0] = $val1 - $val2;
+            $prod[31:0] = $val1 * $val2;
+            $quot[31:0] = ($val2 != 0) ? ($val1 / $val2) : 32'b0;
 
-### B. Signed 64-Bit Integer (`signedHighest.c`)
-Source file: [`code/signedHighest.c`](code/signedHighest.c)
+            // Single-cycle memory
+            $mem[31:0] = $reset ? 32'b0 :
+                         ($op == 3'b101) ? $val1 :
+                         >>1$mem[31:0];
 
-* Range of `signed long long int` (`64` bits, MSB is sign bit, two's complement):
-  * **Maximum positive:** $2^{63} - 1 = \mathbf{9223372036854775807}$
-  * **Minimum negative:** $-2^{63} = \mathbf{-9223372036854775808}$
-```bash
-riscv64-unknown-elf-gcc -Ofast -mabi=lp64d -march=rv64gc -o signedHighest.o signedHighest.c -lm
-spike pk signedHighest.o
-```
-<img width="1366" height="768" alt="Screenshot (539)" src="https://github.com/user-attachments/assets/4edb6e16-e8d4-4bc7-857d-aad296a8e241" />
-<img width="1366" height="768" alt="Screenshot (541)" src="https://github.com/user-attachments/assets/7fb6c7e2-9b94-41a8-9d62-ad32792246d8" />
+            // Output selection
+            $out[31:0] = $reset ? 32'b0 :
+                         ($op == 3'b000) ? $sum :
+                         ($op == 3'b001) ? $diff :
+                         ($op == 3'b010) ? $prod :
+                         ($op == 3'b011) ? $quot :
+                         ($op == 3'b100) ? >>1$mem[31:0] :
+                         >>1$out[31:0];
+   endmodule
+<img width="1366" height="768" alt="image" src="https://github.com/user-attachments/assets/feae0e6b-0e48-4ceb-965c-654b1c0158e3" />
+<img width="1366" height="768" alt="image" src="https://github.com/user-attachments/assets/80800a29-ed10-4727-ba37-18f28289ec21" />
 
-<!-- Add your unsigned/signed lab screenshot below -->
-<!-- ![Unsigned and Signed 64-bit Output](images/unsigned_signed_output.png) -->
+
+
