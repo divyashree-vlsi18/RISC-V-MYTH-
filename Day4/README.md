@@ -4,7 +4,7 @@
 ---
 
 ## 📌 Topics Coveredo-
-1. [Introduction to simple risc-v micro architecture](#1-Introduction-to-simple-risc-v-micro architecture)
+1. [Introduction to simple risc-v micro architecture](#1-Introduction-to-simple-risc-v-micro-architecture)
 2. [Fetch and Decode](#2-Fetch-and-Decode)
 3. [RISC-V Control logic](#3-RISC-V-Control-logic)
 
