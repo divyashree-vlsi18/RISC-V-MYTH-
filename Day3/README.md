@@ -143,19 +143,6 @@ Summary of the Difference
 
 • With 0 ($reset ? 0 : ...): The counter starts at 0 while reset is high, then increments to 1, 2, 3 on subsequent clock cycles (standard zero-indexed counting).
 • With 1 ($reset ? 1 : ...): The counter starts at 1 while reset is high, then increments to 2, 3, 4 on subsequent clock cycles (one-indexed counting, useful when tracking item counts or cycle numbers starting from 1).
-## 3. Lab 1: Compiling C Code (`sum1ton.c`) & Disassembly (`objdump`)
-
-Source file: [`code/sum1ton.c`](code/sum1ton.c)
-
-### Step 1: Native x86 Compilation & Execution
-```bash
-gcc sum1ton.c
-./a.out
-# Output: Sum of numbers from 1 to 5 is 15
-```
-<img width="1366" height="768" alt="Screenshot (500)" src="https://github.com/user-attachments/assets/287cbac7-67b9-4a96-8d54-c5282a6e0163" />
-example2: sum of number from 1 to 100 is 5050
-<img width="1366" height="768" alt="Screenshot (501)" src="https://github.com/user-attachments/assets/87d5f5a9-aa7c-482f-a0ad-db033606ab1a" />
 
 ### LAB - SEQUENTIAL CALCULATOR
 tl-verilog code
@@ -185,6 +172,15 @@ waveform
 <img width="1366" height="768" alt="image" src="https://github.com/user-attachments/assets/612deaab-2650-48f8-93a1-c61df8fb59a2" />
 top module
 <img width="1366" height="768" alt="image" src="https://github.com/user-attachments/assets/4b1f7ba1-8913-47ce-8aa0-8ce843571b1d" />
+
+### LAB to implement 2-cylcle calculator
+<img width="1366" height="768" alt="image" src="https://github.com/user-attachments/assets/5793e937-5a10-4f74-b15c-0b74f86f5a75" />
+RESULTS-1
+<img width="1366" height="768" alt="image" src="https://github.com/user-attachments/assets/39cd91d3-4f4f-4776-b164-afde769230e0" />
+<img width="1366" height="768" alt="image" src="https://github.com/user-attachments/assets/f1f1f84a-85e7-4b02-a68b-d833f8c1a249" />
+NEXT LEVEL TO IMPLEMENT
+<img width="1366" height="768" alt="image" src="https://github.com/user-attachments/assets/dfa706cf-9dcf-4bc3-b037-55d1c01239ed" />
+
 
 
 ### B. Code Size Comparison: `RV64I` vs `RV64GC` (Compressed `C` Extension)
