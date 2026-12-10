@@ -237,3 +237,50 @@ The Waveform
   * `pc = 0x00` (`OR r0, r0, r0`): `$rd = 0`, so `$rf_wr_en = 0` (`x0` write ignored).
   * `pc = 0x04`–`0x0c`: Writes `0x0a` (`r14`), `0x14` (`r12`), and `0x0b` (`r13`).
   * `pc = 0x10` (`ADD r14, r13, r14`): Reads back the newly written `r13 = 0x0b` and `r14 = 0x0a`, producing `$result = 0x15` (`21`).
+### LAB - BRANCHES (`$taken_br`)
+
+<img width="1366" height="768" alt="image" src="https://github.com/user-attachments/assets/9e074093-d72b-49e9-838a-37b30800cfd6" />
+
+<img width="1366" height="768" alt="image" src="https://github.com/user-attachments/assets/18c4ec54-95ea-4853-9d9b-a05ae4809c58" />
+
+* **What We Did:** Computed the 1-bit branch decision signal `$taken_br` in `@1` for all 6 RISC-V conditional branch instructions (`BEQ`, `BNE`, `BLT`, `BGE`, `BLTU`, `BGEU`), defaulting to `1'b0` for non-branch instructions.
+* **Why It Is Needed:** Conditional branches decide whether control flow jumps to a target address or continues sequentially (`$pc + 4`). For signed branches (`BLT`, `BGE`), standard Verilog `<` / `>=` operators treat values as unsigned, so XORing with `($src1_value[31] != $src2_value[31])` flips the comparison whenever the two operands have opposite sign bits.
+
+```tlv
+         // Lab: Branches
+         $taken_br = $is_beq  ? ($src1_value == $src2_value) :
+                     $is_bne  ? ($src1_value != $src2_value) :
+                     $is_blt  ? (($src1_value < $src2_value) ^ ($src1_value[31] != $src2_value[31])) :
+                     $is_bge  ? (($src1_value >= $src2_value) ^ ($src1_value[31] != $src2_value[31])) :
+                     $is_bltu ? ($src1_value < $src2_value) :
+                     $is_bgeu ? ($src1_value >= $src2_value) :
+                                1'b0;
+```
+
+* **The Waveform Verification:** At `BLT r13, r12, ...` (`pc = 0x18`), `$src1_value < $src2_value` evaluates true (`$taken_br = 1`), while all non-branch cycles hold `$taken_br = 0`.
+
+
+## 3. RISC-V Control Logic (`$br_tgt_pc` & Testbench)
+
+* <img width="1366" height="768" alt="image" src="https://github.com/user-attachments/assets/cf666487-6b3f-46a5-bc9a-232ba5cdd854" />
+<img width="1366" height="768" alt="image" src="https://github.com/user-attachments/assets/1ea4f406-ff62-4525-9daf-06505daac2c9" />
+
+* **What We Did:**
+  1. Computed the branch target address `$br_tgt_pc[31:0] = $pc + $imm;` in `@1`.
+  2. Updated the `@0` Next-PC MUX to redirect `$pc` to `>>1$br_tgt_pc` whenever `>>1$taken_br` was asserted in the previous cycle.
+  3. Added the self-checking `*passed` condition monitoring `|cpu/xreg[10]>>5$value == (1+2+3+4+5+6+7+8+9)` (`45` / `0x2d`).
+* **Why It Is Needed:** Computing `$br_tgt_pc` and feeding `>>1$taken_br` back into the PC MUX closes the control-flow loop so `BLT` jumps back to the loop body (`0x18` → `0x10`) until the loop completes, allowing the *Sum 1 to 9* program to run end-to-end on our RISC-V CPU core.
+
+```tlv
+      @0
+         $reset = *reset;
+         $pc[31:0] = >>1$reset    ? 32'd0 :
+                     >>1$taken_br ? >>1$br_tgt_pc :
+                                    >>1$pc + 32'd4;
+      @1
+         ...
+         $br_tgt_pc[31:0] = $pc + $imm;
+         *passed = |cpu/xreg[10]>>5$value == (1+2+3+4+5+6+7+8+9);
+```
+
+* **Verification:** `r14` accumulates `1, 3, 6, 10, 15, 21, 28, 36, 45` (`0x2d`), copies `0x2d` into `x10`, and Makerchip reports **Simulation PASSED**!
